@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"crypto/sha1"
 	"encoding/hex"
@@ -13,11 +14,9 @@ import (
 )
 
 func isPasswordCompromised(ctx context.Context, password string) (bool, error) {
-	alg := sha1.New()
-	alg.Write([]byte(password))
-	hash := strings.ToUpper(hex.EncodeToString(alg.Sum(nil)))
-	prefix := strings.ToUpper(hash[:5])
-	suffix := strings.ToUpper(hash[5:])
+	digest := sha1.Sum([]byte(password))
+	hash := strings.ToUpper(hex.EncodeToString(digest[:]))
+	prefix, suffix := hash[:5], hash[5:]
 
 	httpClient := &http.Client{
 		Timeout: 10 * time.Second,
@@ -34,38 +33,29 @@ func isPasswordCompromised(ctx context.Context, password string) (bool, error) {
 		return false, err
 	}
 
-	defer func(Body io.ReadCloser) {
-		_ = Body.Close()
-	}(response.Body)
+	defer response.Body.Close()
 
 	if response.StatusCode != http.StatusOK {
 		return false, fmt.Errorf("unexpected http status code: %d", response.StatusCode)
 	}
 
-	body, err := io.ReadAll(response.Body)
-	if err != nil {
-		return false, err
-	}
+	return checkRange(response.Body, suffix)
+}
 
-	hashList := strings.SplitSeq(string(body), "\r\n")
-
-	for line := range hashList {
-		parts := strings.SplitN(line, ":", 2)
-		if len(parts) != 2 {
+func checkRange(body io.Reader, suffix string) (bool, error) {
+	scanner := bufio.NewScanner(body)
+	for scanner.Scan() {
+		hash, count, found := strings.Cut(scanner.Text(), ":")
+		if !found || strings.TrimSpace(hash) != suffix {
 			continue
 		}
-
-		if strings.TrimSpace(parts[0]) == suffix {
-			occurrence, err := strconv.ParseInt(strings.TrimSpace(parts[1]), 10, 64)
-			if err != nil {
-				return false, err
-			}
-			if occurrence > 0 {
-				return true, nil
-			}
-			break
+		occurrences, err := strconv.ParseInt(strings.TrimSpace(count), 10, 64)
+		if err != nil {
+			return false, err
+		}
+		if occurrences > 0 {
+			return true, nil
 		}
 	}
-
-	return false, nil
+	return false, scanner.Err()
 }

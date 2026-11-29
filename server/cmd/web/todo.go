@@ -102,6 +102,30 @@ func (app *application) todoSaveHandler(w http.ResponseWriter, r *http.Request) 
 	response.JSON(w, http.StatusCreated, models.Todo{ID: newTodo.ID})
 }
 
+func (app *application) todoCompletionHandler(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(chi.URLParam(r, "todoID"), 10, 64)
+	if err != nil {
+		response.NotFound(w, r)
+		return
+	}
+	userID := app.sessionManager.GetInt64(r.Context(), "userID")
+	result, err := app.db.ExecContext(r.Context(), "UPDATE todo SET completed = $1 WHERE id = $2 AND app_user_id = $3", r.Method == http.MethodPut, id, userID)
+	if err != nil {
+		response.InternalServerError(w, err)
+		return
+	}
+	count, err := result.RowsAffected()
+	if err != nil {
+		response.InternalServerError(w, err)
+		return
+	}
+	if count == 0 {
+		response.NotFound(w, r)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (app *application) todoDeleteHandler(w http.ResponseWriter, r *http.Request) {
 	todoIDStr := chi.URLParam(r, "todoID")
 	todoID, err := strconv.ParseInt(todoIDStr, 10, 64)

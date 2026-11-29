@@ -38,6 +38,16 @@ export class TodoService {
     return this.loadTodos().pipe(map(() => this.todosMap.get(id)));
   }
 
+  setCompleted(id: number, completed: boolean): Observable<void> {
+    const url = `/v1/todo/${id}/completion`;
+    const request = completed ? this.httpClient.put<void>(url, {}) : this.httpClient.delete<void>(url);
+    return request.pipe(tap(() => {
+      const todo = this.todosMap.get(id);
+      if (todo) this.todosMap.set(id, { ...todo, completed });
+      this.publish();
+    }));
+  }
+
   delete(todo: Todo): Observable<void> {
     return this.httpClient.delete<void>(`/v1/todo/${todo.id}`).pipe(
       tap(() => {

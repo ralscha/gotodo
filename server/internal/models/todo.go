@@ -29,11 +29,14 @@ type Todo struct {
 	Description null.String `boil:"description" json:"description,omitempty" toml:"description" yaml:"description,omitempty"`
 	AppUserID   int64       `boil:"app_user_id" json:"-" toml:"-" yaml:"-"`
 
+	Completed bool `boil:"completed" json:"completed" toml:"completed" yaml:"completed"`
+
 	R *todoR `boil:"-" json:"-" toml:"-" yaml:"-"`
 	L todoL  `boil:"-" json:"-" toml:"-" yaml:"-"`
 }
 
 var TodoColumns = struct {
+	Completed   string
 	ID          string
 	Subject     string
 	Description string
@@ -43,9 +46,11 @@ var TodoColumns = struct {
 	Subject:     "subject",
 	Description: "description",
 	AppUserID:   "app_user_id",
+	Completed:   "completed",
 }
 
 var TodoTableColumns = struct {
+	Completed   string
 	ID          string
 	Subject     string
 	Description string
@@ -55,16 +60,19 @@ var TodoTableColumns = struct {
 	Subject:     "todo.subject",
 	Description: "todo.description",
 	AppUserID:   "todo.app_user_id",
+	Completed:   "todo.completed",
 }
 
 // Generated where
 
 var TodoWhere = struct {
+	Completed   whereHelperbool
 	ID          whereHelperint64
 	Subject     whereHelperstring
 	Description whereHelpernull_String
 	AppUserID   whereHelperint64
 }{
+	Completed:   whereHelperbool{field: "\"todo\".\"completed\""},
 	ID:          whereHelperint64{field: "\"todo\".\"id\""},
 	Subject:     whereHelperstring{field: "\"todo\".\"subject\""},
 	Description: whereHelpernull_String{field: "\"todo\".\"description\""},
@@ -108,9 +116,9 @@ func (r *todoR) GetAppUser() *AppUser {
 type todoL struct{}
 
 var (
-	todoAllColumns            = []string{"id", "subject", "description", "app_user_id"}
+	todoAllColumns            = []string{"id", "subject", "description", "app_user_id", "completed"}
 	todoColumnsWithoutDefault = []string{"subject", "app_user_id"}
-	todoColumnsWithDefault    = []string{"id", "description"}
+	todoColumnsWithDefault    = []string{"id", "description", "completed"}
 	todoPrimaryKeyColumns     = []string{"id"}
 	todoGeneratedColumns      = []string{}
 )

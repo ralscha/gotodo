@@ -61,6 +61,8 @@ func (app *application) authenticatedRouter() http.Handler {
 	r.Post("/logout", app.logoutHandler)
 	r.Get("/todo", app.todoGetHandler)
 	r.Post("/todo", app.todoSaveHandler)
+	r.Put("/todo/{todoID:\\d+}/completion", app.todoCompletionHandler)
+	r.Delete("/todo/{todoID:\\d+}/completion", app.todoCompletionHandler)
 	r.Delete("/todo/{todoID:\\d+}", app.todoDeleteHandler)
 	r.Get("/profile/build-info", app.appVersionHandler)
 	r.Post("/profile/email-change", app.emailChangeHandler)

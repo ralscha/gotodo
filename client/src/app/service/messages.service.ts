@@ -15,12 +15,13 @@ export class MessagesService {
     return loading;
   }
 
-  async showSuccessToast(message: string, duration = 4000): Promise<void> {
+  async showSuccessToast(message: string, duration = 4000, undo?: () => void): Promise<void> {
     const toast = await this.toastCtrl.create({
       message,
       duration,
       position: 'bottom',
       color: 'success',
+      buttons: undo ? [{ text: 'Undo', handler: undo }] : [],
     });
     await toast.present();
   }

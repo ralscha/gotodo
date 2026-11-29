@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-menu-button />
     </ion-buttons>
-    <ion-title> Todos </ion-title>
+    <ion-title>Todos @if (!loading() && !loadFailed()) { ({{ unfinished() }} unfinished) }</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -21,11 +21,14 @@
       <ion-text color="danger"><p>Todos could not be loaded.</p></ion-text>
       <ion-button (click)="retry()" fill="outline">Try again</ion-button>
     </div>
-  } @else if (todos$ | async; as todos) {
+  } @else {
     <ion-list lines="full">
-      @for (todo of todos; track todo.id) {
-        <ion-item [detail]="true" [routerLink]="['./edit', todo.id]">
-          <ion-label>{{ todo.subject }}</ion-label>
+      @for (todo of todos(); track todo.id) {
+        <ion-item>
+          <ion-label><a [routerLink]="['./edit', todo.id]">{{ todo.subject }}</a></ion-label>
+          <ion-button slot="end" fill="outline" [disabled]="pending().has(todo.id)" (click)="setCompleted(todo.id, !todo.completed)">
+            {{ todo.completed ? 'Reopen' : 'Complete' }}
+          </ion-button>
         </ion-item>
       } @empty {
         <ion-item lines="none">

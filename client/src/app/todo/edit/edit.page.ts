@@ -108,6 +108,7 @@ export class EditPage implements OnInit {
     } else {
       this.selectedTodo.set({
         id: 0,
+        completed: false,
         subject: '',
         description: undefined,
       });

@@ -4,6 +4,7 @@ export interface Todo {
   id: number;
   subject: string;
   description?: string;
+  completed: boolean;
 }
 export interface LoginInput {
   password: string;
